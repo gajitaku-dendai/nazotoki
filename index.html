@@ -231,8 +231,9 @@ prtimes.jp</textarea>
   <select id="fit"><option value="contain">全体を見せる（切り抜かない）</option><option value="cover">枠いっぱいに広げる（はみ出た分は切れる）</option></select>
 
   <h2>バックアップ</h2>
-  <p>データはこのブラウザの中だけに保存される。機種変更やSafariのデータ削除で消えるから、ときどきコピーしてメモなどに貼っておいてね。</p>
+  <p>データはこのブラウザの中だけに保存される。機種変更やSafariのデータ削除で消えるから、ときどきファイルに保存するか、コピーしてメモなどに貼っておいてね。</p>
   <div class="btns">
+    <button id="expFile">ファイルに保存（JSON）</button>
     <button id="exp">データをコピー（JSON）</button>
     <button id="csv">CSVをコピー</button>
   </div>
@@ -655,6 +656,18 @@ $("#saveCx").addEventListener("click",()=>{
   if(cseLoading&&before!==S.cx){toast("保存したよ。反映のため読み込み直すね");setTimeout(()=>location.reload(),900);}else toast("保存したよ");
 });
 $("#exp").addEventListener("click",()=>copy(JSON.stringify(S)));
+// ファイルとして書き出す。iPhone/iPadは共有シート（「ファイルに保存」）、それ以外はダウンロード
+async function saveFile(name,text,mime){
+  const dl=()=>{const u=URL.createObjectURL(new Blob([text],{type:mime}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("「"+name+"」を保存したよ");};
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios&&navigator.canShare){
+    try{const f=new File([text],name,{type:mime});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}
+    }catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  dl();
+}
+$("#expFile").addEventListener("click",()=>saveFile("nazotoki-backup-"+today().replace(/-/g,"")+".json",JSON.stringify(S,null,1),"application/json"));
 $("#csv").addEventListener("click",()=>{
   const c=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
   const rows=[["クリア","気になる","評価","タイトル","区分","状況","制作・主催","期間・発売","エリア・遊び方","価格","クリア日","URL","画像","メモ"]]
