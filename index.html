@@ -309,7 +309,12 @@ function migrate(o){
   o.v=2;return o;
 }
 function valid(o){return o&&Array.isArray(o.items)&&o.items.every(x=>x&&typeof x.title==="string");}
-function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(valid(o)){o.items=o.items.map(norm);return migrate(Object.assign({cx:"",mlKey:""},o));}}}catch(e){}return emptyState();}
+// どの作品にも重複しないidを持たせる（idなしで取り込まれたデータは、開けなくなるのでここで直す）
+function fixIds(items){const seen=new Set();let n=0;
+  items.forEach(x=>{let id=x.id===undefined||x.id===null?"":String(x.id);
+    while(!id||seen.has(id))id="u"+Date.now().toString(36)+"_"+(n++);
+    x.id=id;seen.add(id);});return items;}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(valid(o)){o.items=fixIds(o.items.map(norm));return migrate(Object.assign({cx:"",mlKey:""},o));}}}catch(e){}return emptyState();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("保存できなかった（ブラウザの保存領域を確認してね）");}}
 const fixUi=()=>{S.ui=Object.assign({grid:"m",fit:"contain"},S.ui||{});};
 let S=load();fixUi();save();
@@ -676,9 +681,9 @@ function mergeItems(arr){
       ||S.items.find(i=>!used.has(i)&&sameTitle(i.title,n.title));
     if(x){["img","url","maker","period","area","memo","date"].forEach(k=>{if(!x[k]&&n[k])x[k]=n[k];});
       if(x.price==null&&n.price!=null)x.price=n.price;if(!x.rate&&n.rate)x.rate=n.rate;if(n.done)x.done=true;if(n.fav)x.fav=true;used.add(x);upd++;}
-    else{n.id="u"+Date.now()+"_"+add;if(!n.done&&!n.fav)n.fav=true;S.items.push(n);used.add(n);add++;}
+    else{n.id="";if(!n.done&&!n.fav)n.fav=true;S.items.push(n);used.add(n);add++;}
   });
-  save();render();return [add,upd];
+  fixIds(S.items);save();render();return [add,upd];
 }
 $("#impFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;$("#imp").value=await f.text();e.target.value="";toast("読み込んだよ。下のボタンで取り込んでね");});
 $("#mergeImp").addEventListener("click",()=>{
@@ -688,7 +693,7 @@ $("#mergeImp").addEventListener("click",()=>{
 $("#doImp").addEventListener("click",()=>{
   const o=readImp();if(!o)return;
   if(!confirm("今のデータを捨てて、取り込む内容（"+o.items.length+"件）に置き換える？"))return;
-  o.items=o.items.map(norm);o.v=2;S=Object.assign({cx:S.cx,mlKey:S.mlKey,ui:S.ui},o);fixUi();save();render();$("#imp").value="";toast("置き換えたよ");
+  o.items=fixIds(o.items.map(norm));o.v=2;S=Object.assign({cx:S.cx,mlKey:S.mlKey,ui:S.ui},o);fixUi();save();render();$("#imp").value="";toast("置き換えたよ");
 });
 $("#reset").addEventListener("click",()=>{
   if(!confirm("登録した謎解きを全部消す？（元に戻せないよ。先にバックアップをコピーしておくと安心）"))return;
