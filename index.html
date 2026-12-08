@@ -482,7 +482,7 @@ function normRes(r){
   }
   let orig="";const sm=/[?&]src=([^&]+)/.exec(og);if(sm){try{orig=decodeURIComponent(sm[1]);}catch(e){}}
   const isRev=/\/mysteries\/reviews\//.test(url);
-  const idm=isRev?/\/mysteries\/([A-Za-z0-9]{16,})\/image/.exec(orig):/nazohiroba\.com\/mysteries\/([A-Za-z0-9]{16,})(?:[/?#]|$)/.exec(url);
+  const idm=isRev?/\/mysteries\/([A-Za-z0-9]{16,})(?:\/image|-[0-9a-f]{6,}\.)/.exec(orig):/nazohiroba\.com\/mysteries\/([A-Za-z0-9]{16,})(?:[/?#]|$)/.exec(url);
   if(!idm)return null;
   const info={};let title="",full=false;
   if(isRev){const t=/^「(.+)」体験レビュー/.exec(m.ogTitle||"")||/さんの「(.+?)(?:」|\s*(?:\.\.\.|…))/.exec(rawT);if(!t)return null;title=t[1].replace(/　/g," ").trim();}
@@ -665,13 +665,18 @@ function readImp(){
 // 今のデータを残したまま足す。同じ作品（URLかタイトルが一致）には空いている項目だけ埋める
 function mergeItems(arr){
   let add=0,upd=0;
+  // 本編・続編のように同じページを指す別作品があるので、まずタイトル完全一致で探す。
+  // この取り込みで一度使った項目は、URLやタイトルの「ゆるい一致」では二度使わない
+  const used=new Set(),cut=s=>(s||"").replace(/[?#].*$/,"").replace(/\/$/,"");
   arr.forEach(raw=>{
     if(!raw.title.trim())return;
-    const n=norm(raw),u=(n.url||"").replace(/[?#].*$/,"");
-    const x=S.items.find(i=>u&&i.url&&i.url.replace(/[?#].*$/,"")===u)||S.items.find(i=>sameTitle(i.title,n.title));
+    const n=norm(raw),u=cut(n.url),t=n.title.trim();
+    const x=S.items.find(i=>i.title.trim()===t)
+      ||S.items.find(i=>!used.has(i)&&u&&i.url&&cut(i.url)===u)
+      ||S.items.find(i=>!used.has(i)&&sameTitle(i.title,n.title));
     if(x){["img","url","maker","period","area","memo","date"].forEach(k=>{if(!x[k]&&n[k])x[k]=n[k];});
-      if(x.price==null&&n.price!=null)x.price=n.price;if(!x.rate&&n.rate)x.rate=n.rate;if(n.done)x.done=true;if(n.fav)x.fav=true;upd++;}
-    else{n.id="u"+Date.now()+"_"+add;if(!n.done&&!n.fav)n.fav=true;S.items.push(n);add++;}
+      if(x.price==null&&n.price!=null)x.price=n.price;if(!x.rate&&n.rate)x.rate=n.rate;if(n.done)x.done=true;if(n.fav)x.fav=true;used.add(x);upd++;}
+    else{n.id="u"+Date.now()+"_"+add;if(!n.done&&!n.fav)n.fav=true;S.items.push(n);used.add(n);add++;}
   });
   save();render();return [add,upd];
 }
