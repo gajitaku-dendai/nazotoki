@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="謎解きノート">
+<meta name="theme-color" content="#f4ecd9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191816" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>謎解きノート</title>
+<style>
+:root{--bg:#f4ecd9;--card:#fffdf6;--ink:#22201c;--sub:#6f685c;--line:#d9cfb8;--acc:#b4372a;--acc2:#8a2a20;
+--g:#2f7d55;--t:#1f7a86;--y:#8f6c0e;--gy:#7a7468;--o:#b3621b;--b:#2c62a8;--p:#7a4aa8}
+@media (prefers-color-scheme:dark){:root{--bg:#191816;--card:#232220;--ink:#ece7dc;--sub:#a59e90;--line:#3a3833;--acc:#e06a5b;--acc2:#f08a7c;
+--g:#6cc097;--t:#5fc0cc;--y:#d9b24a;--gy:#a59e90;--o:#e39a55;--b:#7fb0ee;--p:#b994e0}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.min{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.hrow{display:flex;align-items:center;gap:9px;max-width:900px;margin:0 auto}
+.hrow img{width:28px;height:28px;border-radius:7px}
+h1{font-size:18px;margin:0;letter-spacing:.08em}
+#prog{margin-left:auto;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+#bar{height:3px;background:var(--line);border-radius:2px;margin:8px auto 0;max-width:900px;overflow:hidden}
+#bar i{display:block;height:100%;background:var(--acc);width:0}
+main{max-width:900px;margin:0 auto;padding:12px 12px 24px}
+section{display:none}section.on{display:block}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=search],input[type=number],input[type=date],input[type=url],select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+textarea{min-height:90px;resize:vertical}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:40px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){button.pri{color:#1a1210}}
+button.dan{color:var(--acc);border-color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border-radius:999px;padding:5px 12px;min-height:34px;font-size:13px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.frow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.frow3 select,.frow select{font-size:13px;padding:8px 6px}
+.cnt{font-size:12px;color:var(--sub);margin:10px 2px 6px}
+/* 集計 */
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+.stt b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stt span{font-size:11px;color:var(--sub)}
+/* コレクション */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--gw,148px),1fr));gap:12px 10px}
+.grid.gm{--gw:100px;gap:10px 8px}.grid.gs{--gw:72px;gap:8px 6px}
+.grid.gm .cm,.grid.gs .cm,.grid.gs .st{display:none}
+.grid.gm .ct{font-size:12px;margin-top:4px}.grid.gs .ct{font-size:10px;margin-top:3px}
+.grid.gm .cv,.grid.gs .cv{border-radius:7px}
+.grid.gm .ph span{font-size:11px}.grid.gs .ph span{font-size:9px}.grid.gm .ph,.grid.gs .ph{padding:5px}
+.grid.gm .ph::after,.grid.gs .ph::after{font-size:56px;bottom:-16px}
+.cc{display:block;align-self:start;text-align:left;padding:0;border:0;background:transparent;min-height:0;border-radius:10px}
+.cv{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+/* 画像は切り抜かずに全体を見せて、余白は同じ画像のぼかしで埋める */
+.cvw{position:relative;overflow:hidden;background:#1c1b19}
+.cvw::before{content:"";position:absolute;inset:-14px;background:var(--bgi) center/cover no-repeat;filter:blur(12px) brightness(.72) saturate(1.1)}
+.cvw img{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.cvw.fill img{object-fit:cover}
+.ph{display:flex;align-items:center;justify-content:center;padding:10px;border:0;position:relative;overflow:hidden;
+ background:linear-gradient(140deg,hsl(var(--h) 34% 34%),hsl(calc(var(--h) + 45) 42% 19%));color:#f6efdf}
+.ph::after{content:"？";position:absolute;right:-6px;bottom:-26px;font-size:92px;line-height:1;opacity:.13;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.ph span{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700;font-size:14px;line-height:1.35;text-align:center;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;position:relative;z-index:1}
+.ct{font-weight:600;font-size:13px;line-height:1.35;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cm{font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{color:var(--acc);font-size:12px;letter-spacing:1px}
+/* リスト */
+.it{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.ck{flex:none;width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;border:2px solid var(--line);background:transparent;color:transparent;font-weight:700;font-size:15px}
+.ck.on{border-color:var(--acc);color:var(--acc);transform:rotate(-12deg)}
+.it .cv{flex:none;width:64px;border-radius:6px}
+.it .ph span{font-size:9px;-webkit-line-clamp:2}.it .ph{padding:3px}.it .ph::after{display:none}
+.bd{flex:1;min-width:0;cursor:pointer}
+.ti{font-weight:600;overflow-wrap:anywhere}
+.it.done .ti{color:var(--sub)}
+.me{font-size:12px;color:var(--sub);margin-top:3px;overflow-wrap:anywhere}
+.bg{display:inline-block;font-size:11px;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:4px;line-height:1.5;white-space:nowrap}
+.t0{color:var(--g)}.t1{color:var(--o)}.t2{color:var(--b)}.t3{color:var(--p)}
+.s0{color:var(--g)}.s1{color:var(--t)}.s2{color:var(--y)}.s3{color:var(--gy)}
+.soon{color:#fff;background:var(--acc);border-color:var(--acc)}
+.fv{color:var(--acc)}
+.sb{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:8px}
+.empty{color:var(--sub);text-align:center;padding:34px 10px;grid-column:1/-1}
+.fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;font-size:26px;line-height:1;padding:0;z-index:6;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:transparent;min-height:58px;font-size:11px;color:var(--sub);padding:4px 0}
+nav button.on{color:var(--acc);font-weight:700}
+nav b{display:block;font-size:19px;font-weight:400;line-height:1.3}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,94vw);max-width:94vw;max-height:90vh;padding:16px;overflow-x:hidden;overscroll-behavior:contain}
+/* 詳細画面が横にはみ出さないように、入力欄は親の幅までに抑える */
+dialog form{min-width:0;max-width:100%}
+.frow>*{min-width:0}
+input,select,textarea{max-width:100%;min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block}
+/* やった／気になる の切り替え */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;min-height:36px;font-size:14px;color:var(--sub)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+/* カバー右上の区分マーク */
+.cc{position:relative}
+.tb{position:absolute;top:5px;right:5px;z-index:2;font-size:10px;line-height:1.5;font-weight:700;padding:0 6px;border-radius:999px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tb.t0{background:#2f7d55}.tb.t1{background:#b3621b}.tb.t2{background:#2c62a8}.tb.t3{background:#7a4aa8}
+.grid.gs .tb{font-size:8px;padding:0 4px;top:3px;right:3px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 3px}
+label.in{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:0 14px 0 0}
+label.in input{width:20px;height:20px;accent-color:var(--acc)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btns .sp{flex:1}
+#e_cv .cv{aspect-ratio:16/10;margin-bottom:8px}
+#e_rate button{border:0;background:transparent;font-size:26px;padding:0 3px;min-height:36px;color:var(--line)}
+#e_rate button.on{color:var(--acc)}
+h2{font-size:15px;margin:20px 0 6px}
+p,li{font-size:13px;color:var(--sub)}
+ol{padding-left:20px}
+a{color:var(--acc2)}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.links a,a.btn{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 11px;min-height:36px;text-decoration:none;font-size:13px;color:var(--ink)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+#pick{border-color:var(--acc);display:none;align-items:center;gap:8px}
+#pick.on{display:flex}
+#gcse{margin-top:10px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 10px;margin:10px 0}
+.rc{min-width:0;color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;text-align:left}
+.rbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rc .cm .bg{font-size:10px;margin-right:3px}
+.morebtn{display:block;width:100%;margin:4px 0 14px}
+.gsc-tabsArea,.gsc-results .gsc-cursor-box,.gsc-orderby,.gsc-orderby-container,.gsc-above-wrapper-area{display:none!important}
+.gsc-webResult.gsc-result{padding:0!important;margin:0!important}
+.gcsc-more-maybe-branding-root{margin:6px 0!important}.gcsc-find-more-on-google{margin:0!important}
+.chips.one{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-12px;padding-right:12px}
+.chips.one::-webkit-scrollbar{display:none}.chips.one .chip{flex:none}
+.rbtn button,.rbtn a.btn{min-height:32px;padding:4px 8px;font-size:12px}
+/* Googleの検索枠をアプリの見た目に合わせる（白い別窓にしない） */
+html,body{overflow:visible!important}
+.gsc-control-cse,.gsc-control-cse .gsc-table-result{font-family:inherit!important}
+.gsc-control-cse{background:transparent!important;border:0!important;padding:0!important}
+.gsc-results-wrapper-overlay{position:static!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none!important}
+.gsc-modal-background-image,.gsc-results-close-btn{display:none!important}
+.gsc-wrapper,.gsc-resultsbox-visible,.gsc-resultsRoot,.gsc-results,.gsc-tabData,.gsc-expansionArea,.gsc-webResult.gsc-result,.gsc-results .gsc-imageResult,.gsc-above-wrapper-area,.gsc-refinementsArea{background:transparent!important;border-color:transparent!important;width:auto!important}
+.gsc-above-wrapper-area{padding:0!important;border:0!important}
+.gsc-result-info,.gsc-orderby-label,.gcsc-find-more-on-google,.gcsc-find-more-on-google-query,.gs-no-results-result .gs-snippet,.gs-error-result .gs-snippet{color:var(--sub)!important;background:transparent!important;border:0!important;font-size:12px!important}
+.gcsc-find-more-on-google-magnifier{fill:var(--sub)!important}
+.gsc-tabsArea{border-bottom:1px solid var(--line)!important;margin:6px 0 4px!important;height:auto!important}
+.gsc-tabHeader{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;color:var(--sub)!important;font-size:14px!important;padding:8px 14px!important;height:auto!important;line-height:1.4!important}
+.gsc-tabHeader.gsc-tabhActive{color:var(--acc)!important;border-bottom-color:var(--acc)!important;font-weight:700}
+.gsc-results .gsc-cursor-box{margin:16px 0 6px!important;text-align:center}
+.gsc-results .gsc-cursor-box .gsc-cursor-page{display:inline-block;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:8px;padding:7px 12px!important;margin:0 3px 6px!important;text-decoration:none!important;font-size:14px}
+.gsc-results .gsc-cursor-box .gsc-cursor-current-page{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 4px;font-size:12px}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><img src="icon-192.png" alt=""><h1 class="min">謎解きノート</h1></div>
+</header>
+<main>
+<section id="v-col" class="on">
+  <div class="seg" id="seg"></div>
+  <div id="stats"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input type="search" id="cq" placeholder="コレクションの中をさがす" autocomplete="off"><button id="gsz" style="flex:none" aria-label="カードの大きさを切り替え"></button></div>
+  <div class="chips" id="cChips"></div>
+  <div class="frow">
+    <select id="cMaker" aria-label="制作で絞り込み"></select>
+    <select id="cSort" aria-label="並び順">
+      <option value="date">クリア日が新しい順</option><option value="date_asc">クリア日が古い順</option><option value="rate">評価が高い順</option><option value="title">タイトル順</option><option value="add">登録順</option>
+    </select>
+  </div>
+  <div class="cnt" id="cCount"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="v-search">
+  <div id="pick" class="box"><span id="pickT" style="flex:1;font-size:13px"></span><button id="pickX">やめる</button></div>
+  <form id="sform" style="display:flex;gap:8px">
+    <input type="search" id="sq" placeholder="タイトルや制作会社でさがす" autocomplete="off">
+    <button class="pri" style="flex:none">検索</button>
+  </form>
+  <div class="chips" id="scope"></div>
+  <div class="cnt">制作会社でさがす</div>
+  <div class="chips one" id="mk" style="margin-top:0"></div>
+  <div class="links" id="slinks"></div>
+  <div id="cseHint" class="box"></div>
+  <div id="gcse"></div>
+  <h2>URLを貼って追加</h2>
+  <p>なぞひろばや公式サイトのページURLを貼ると、タイトルと画像を自動で読み込むよ。</p>
+  <form id="uform" style="display:flex;gap:8px">
+    <input type="url" id="uq" placeholder="https://nazohiroba.com/mysteries/…" autocomplete="off">
+    <button style="flex:none">読み込む</button>
+  </form>
+</section>
+
+<section id="v-set">
+  <h2>アプリ内検索の設定（1回だけ）</h2>
+  <p>「さがす」で結果を画像つきで出して、そのままコレクションに追加するには、Googleの「プログラム可能検索エンジン」（無料）のIDが必要。</p>
+  <ol>
+    <li><a href="https://programmablesearchengine.google.com/" target="_blank" rel="noopener">programmablesearchengine.google.com</a> で「追加」</li>
+    <li>検索するサイトに下の一覧を登録（<code>nazohiroba.com</code> だけでも動く）</li>
+    <li>「デザイン」のレイアウトを「結果のみ」にする</li>
+    <li>「検索エンジンID」をコピーして下に貼って保存</li>
+  </ol>
+  <textarea id="sites" readonly style="min-height:120px;font-size:12px">nazohiroba.com
+realdgame.jp
+mysterycircus.jp
+machihack.com
+i-ku-kan.com
+tumbleweed.jp
+shop.tumbleweed.jp
+online.tumbleweed.jp
+riddler.co.jp
+prtimes.jp</textarea>
+  <div class="btns"><button id="cpSites">サイト一覧をコピー</button></div>
+  <label for="cx">検索エンジンID</label>
+  <input type="text" id="cx" placeholder="例：a1b2c3d4e5f6g7h8i" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label for="mlk">Microlink のAPIキー（任意。「URLを貼って追加」の回数を増やしたいときだけ）</label>
+  <input type="text" id="mlk" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <div class="btns"><button class="pri" id="saveCx">保存</button></div>
+
+  <h2>表示</h2>
+  <label for="fit">カバー画像の見せ方</label>
+  <select id="fit"><option value="contain">全体を見せる（切り抜かない）</option><option value="cover">枠いっぱいに広げる（はみ出た分は切れる）</option></select>
+
+  <h2>バックアップ</h2>
+  <p>データはこのブラウザの中だけに保存される。機種変更やSafariのデータ削除で消えるから、ときどきコピーしてメモなどに貼っておいてね。</p>
+  <div class="btns">
+    <button id="exp">データをコピー（JSON）</button>
+    <button id="csv">CSVをコピー</button>
+  </div>
+  <label for="imp">取り込み（JSONを貼り付けるか、ファイルを選ぶ）</label>
+  <textarea id="imp" placeholder="ここに貼り付け"></textarea>
+  <input type="file" id="impFile" accept=".json,application/json,text/plain" style="margin-top:8px;font-size:13px">
+  <div class="btns"><button class="pri" id="mergeImp">追加・補完する</button><button id="doImp">丸ごと置き換える</button><span class="sp"></span><button class="dan" id="reset">全部消す</button></div>
+  <p>「追加・補完する」は今のデータを残したまま、新しい作品を足して、同じ作品には画像やURLなど空いている項目だけを埋める。</p>
+</section>
+</main>
+<button class="pri fab" id="add" aria-label="追加">＋</button>
+
+<nav>
+  <button data-v="col" class="on"><b>▦</b>コレクション</button>
+  <button data-v="search"><b>⌕</b>さがす</button>
+  <button data-v="set"><b>⚙</b>設定</button>
+</nav>
+
+<dialog id="dlg">
+  <form id="ef" method="dialog">
+    <div id="e_cv"></div>
+    <label for="e_title">タイトル</label><input type="text" id="e_title" required>
+    <div class="btns" style="margin-top:10px">
+      <label class="in"><input type="checkbox" id="e_done">クリアした</label>
+      <label class="in"><input type="checkbox" id="e_fav">気になる</label>
+    </div>
+    <label>評価</label><div id="e_rate"></div>
+    <div class="frow">
+      <div><label for="e_type">区分</label><select id="e_type"></select></div>
+      <div><label for="e_status">状況</label><select id="e_status"></select></div>
+    </div>
+    <label for="e_maker">制作・主催</label><input type="text" id="e_maker" list="mkList"><datalist id="mkList"></datalist>
+    <label for="e_period">期間・発売（「〜2027/3/31」の形で終了日を書くと残り日数が出る）</label><input type="text" id="e_period">
+    <label for="e_area">エリア・遊び方</label><input type="text" id="e_area">
+    <div class="frow">
+      <div><label for="e_price">価格（税込・円）</label><input type="number" id="e_price" inputmode="numeric" min="0"></div>
+      <div><label for="e_date">クリア日</label><input type="date" id="e_date"></div>
+    </div>
+    <label for="e_url">ページのURL</label><input type="url" id="e_url" placeholder="https://">
+    <label for="e_img">画像のURL</label><input type="url" id="e_img" placeholder="https://">
+    <label for="e_memo">メモ・感想</label><textarea id="e_memo"></textarea>
+    <div class="btns">
+      <button type="button" class="dan" id="e_del">削除</button>
+      <a class="btn" id="e_open" target="_blank" rel="noopener">ページを開く</a>
+      <span class="sp"></span>
+      <button type="button" id="e_cancel">やめる</button>
+      <button class="pri" value="ok">保存</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const KEY="nazotoki-note-v1";
+const TYPES=["街歩き","持ち帰り","オンライン","公演"], STATS=["開催中","販売中","要確認","終了"];
+// なぞひろばの制作元ページ名（表示名, URL上の名前）
+const MAKERS=[["SCRAP","SCRAP"],["タカラッシュ","タカラッシュ"],["よだかのレコード","よだかのレコード"],["NAZO×NAZO劇団","NAZO×NAZO劇団"],
+["タンブルウィード","Tumbleweed"],["街ハック","Machihack!"],["ヰ空間","ヰ空間"],["RIDDLER","RIDDLER"],["QuizKnock","QuizKnock"],
+["KAGENAZO","KAGENAZO"],["AnotherVision","AnotherVision"],["クロネコキューブ","クロネコキューブ"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+const BLANK={done:false,title:"",type:0,status:2,maker:"",period:"",area:"",price:null,memo:"",date:"",img:"",url:"",fav:false,rate:0};
+const norm=x=>Object.assign({},BLANK,x);
+// 最初は空っぽ。データは各自のブラウザ（localStorage）だけに入る
+function emptyState(){return {v:2,items:[],cx:"",mlKey:""};}
+// 旧版からの引き継ぎ：最初から入っていた一覧のうち、手をつけていないものは消す
+function migrate(o){
+  if(o.v>=2)return o;
+  o.items=o.items.filter(x=>x.done||x.fav||!/^s\d+$/.test(String(x.id)));
+  o.items.forEach(x=>{if(!x.done&&!x.fav)x.fav=true;});
+  o.v=2;return o;
+}
+function valid(o){return o&&Array.isArray(o.items)&&o.items.every(x=>x&&typeof x.title==="string");}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(valid(o)){o.items=o.items.map(norm);return migrate(Object.assign({cx:"",mlKey:""},o));}}}catch(e){}return emptyState();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("保存できなかった（ブラウザの保存領域を確認してね）");}}
+const fixUi=()=>{S.ui=Object.assign({grid:"m",fit:"contain"},S.ui||{});};
+let S=load();fixUi();save();
+const C={mode:"done",type:"",maker:"",sort:"date",q:""};
+let toastT;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2400);}
+function yen(p){return p===null||p===undefined||p===""?"":(Number(p)===0?"無料":"¥"+Number(p).toLocaleString("ja-JP"));}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function mtok(m){return String(m||"").replace(/NAZO×NAZO/g,"NAZO✕NAZO").split(/[×（）()]/).map(s=>s.trim().replace("✕","×")).filter(Boolean);}
+function makerOpts(items,min){const c={};items.forEach(x=>mtok(x.maker).forEach(t=>c[t]=(c[t]||0)+1));return Object.keys(c).filter(t=>c[t]>=min).sort((a,b)=>c[b]-c[a]).map(t=>[t,c[t]]);}
+function fillMaker(sel,items,cur,min){sel.innerHTML='<option value="">制作：すべて</option>'+makerOpts(items,min).map(([t,n])=>`<option value="${esc(t)}"${t===cur?" selected":""}>${esc(t)}（${n}）</option>`).join("");}
+// 期間の「〜YYYY/M/D」から終了日を読む
+function endDate(x){const m=[...String(x.period||"").matchAll(/〜\s*(\d{4})\/(\d{1,2})\/(\d{1,2})/g)].pop();return m?new Date(+m[1],+m[2]-1,+m[3],23,59,59):null;}
+function eff(x){const e=endDate(x);return e&&e<new Date()&&x.status<=1?3:x.status;}
+function daysLeft(x){const e=endDate(x);if(!e||x.status>1)return null;const d=Math.ceil((e-new Date())/864e5)-1;return d>=0&&d<=30?d:null;}
+function ph(t,cls){let h=0;for(const ch of String(t))h=(h*31+ch.codePointAt(0))%360;return `<div class="cv ph ${cls||""}" style="--h:${h}"><span>${esc(t)}</span></div>`;}
+const cssUrl=u=>"url('"+String(u).replace(/[\\'"()\s]/g,c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0"))+"')";
+// fbs は元画像が読めなかったときに順に試す代わりの画像
+function cover(x,fbs){const u=safeUrl(x.img);if(!u)return ph(x.title);
+  const f=(fbs||[]).map(safeUrl).filter(v=>v&&v!==u);
+  return `<div class="cv cvw${S.ui.fit==="cover"?" fill":""}" style="--bgi:${esc(cssUrl(f[f.length-1]||u))}"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ph="${esc(x.title)}"${f.length?` data-fb="${esc(f.join(" "))}"`:""}></div>`;}
+// 画像が読めなかったら、代わりの画像→題字カバーの順に差し替え
+document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="IMG"||!t.dataset||t.dataset.ph===undefined)return;
+  if(t.dataset.fb){const l=t.dataset.fb.split(" ");if(l.length>1)t.dataset.fb=l.slice(1).join(" ");else delete t.dataset.fb;t.src=l[0];return;}
+  const d=document.createElement("div");d.innerHTML=ph(t.dataset.ph);(t.closest(".cvw")||t).replaceWith(d.firstChild);},true);
+// Googleの検索枠が残すスクロール禁止を外す
+function unlockScroll(){[document.body,document.documentElement].forEach(el=>{
+  [...el.classList].forEach(c=>{if(/^gsc-/.test(c))el.classList.remove(c);});
+  if(el.style.overflow)el.style.overflow="";if(el.style.position==="fixed")el.style.position="";});}
+new MutationObserver(unlockScroll).observe(document.body,{attributes:true,attributeFilter:["class","style"]});
+const stars=n=>n?"★".repeat(n)+"☆".repeat(5-n):"";
+function chipsHtml(cur){return [["","すべて"]].concat(TYPES.map((t,i)=>[String(i),t])).map(([v,l])=>`<button class="chip${cur===v?" on":""}" data-t="${v}">${l}</button>`).join("");}
+
+function renderCol(){
+  const done=S.items.filter(x=>x.done),favs=S.items.filter(x=>x.fav&&!x.done);
+  const isDone=C.mode==="done",base=isDone?done:favs;
+  $("#seg").innerHTML=[["done","やった",done.length],["fav","気になる",favs.length]].map(([v,l,n])=>`<button class="${C.mode===v?"on":""}" data-s="${v}">${l} ${n}</button>`).join("");
+  const yr=String(new Date().getFullYear());
+  const sum=done.reduce((a,x)=>a+(Number(x.price)||0),0);
+  const rated=done.filter(x=>x.rate);
+  $("#stats").style.display=isDone&&done.length?"":"none";
+  $("#stats").innerHTML=[[done.length,"クリア"],[done.filter(x=>(x.date||"").startsWith(yr)).length,yr+"年"],
+    [rated.length?(rated.reduce((a,x)=>a+x.rate,0)/rated.length).toFixed(1):"–","平均評価"],["¥"+sum.toLocaleString("ja-JP"),"つかった額"]]
+    .map(([b,s])=>`<div class="stt"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("#cChips").innerHTML=chipsHtml(C.type);
+  fillMaker($("#cMaker"),base,C.maker,1);
+  $("#cSort").options[0].textContent=isDone?"クリア日が新しい順":"終了が近い順";$("#cSort").options[1].hidden=!isDone;
+  const cq=C.q.trim().toLowerCase();
+  let rows=base.filter(x=>(C.type===""||x.type===Number(C.type))&&(!C.maker||mtok(x.maker).includes(C.maker))&&(!cq||(x.title+" "+x.maker+" "+x.memo).toLowerCase().includes(cq)));
+  const idx=new Map(S.items.map((x,i)=>[x,i]));
+  const endKey=x=>{const e=endDate(x);return eff(x)<=1&&e?e.getTime():Infinity;};
+  if(C.sort==="date"&&isDone)rows.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||idx.get(a)-idx.get(b));
+  else if(C.sort==="date")rows.sort((a,b)=>endKey(a)-endKey(b)||idx.get(a)-idx.get(b));
+  else if(C.sort==="date_asc")rows.sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")||idx.get(a)-idx.get(b));
+  else if(C.sort==="rate")rows.sort((a,b)=>b.rate-a.rate||idx.get(a)-idx.get(b));
+  else if(C.sort==="title")rows.sort((a,b)=>a.title.localeCompare(b.title,"ja"));
+  $("#cCount").textContent=base.length?`${rows.length}作`:"";
+  $("#grid").className="grid g"+S.ui.grid;$("#gsz").textContent="大きさ："+({l:"大",m:"中",s:"小"})[S.ui.grid];
+  const sub=x=>{
+    if(isDone)return esc([mtok(x.maker)[0],(x.date||"").replace(/-/g,"/")].filter(Boolean).join("・"));
+    const st=eff(x),dl=daysLeft(x);
+    return `<span class="bg s${st}">${STATS[st]}</span>`+(dl!==null?`<span class="bg soon">${dl===0?"今日まで":"あと"+dl+"日"}</span>`:"")+esc(mtok(x.maker)[0]||"");};
+  $("#grid").innerHTML=rows.length?rows.map(x=>`<button class="cc" data-id="${esc(x.id)}">${cover(x)}<span class="tb t${x.type}">${TYPES[x.type]||""}</span>
+<div class="ct">${esc(x.title)}</div><div class="cm">${sub(x)}</div>
+${x.rate?`<div class="st" aria-label="評価${x.rate}">${stars(x.rate)}</div>`:""}</button>`).join("")
+  :`<div class="empty">${base.length?"当てはまるものがないよ。条件をゆるめてみてね。":isDone?"まだ何もないよ。下の「さがす」で見つけて「やった！」を押すと、ここに並ぶ。":"気になる謎解きはまだないよ。「さがす」で「気になる」を押すと、ここに並ぶ。"}</div>`;
+}
+function render(){renderCol();}
+
+// ---- 画面切り替え
+let view="col";const scr={};
+function show(v,top){
+  scr[view]=window.scrollY;view=v;
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  $("#add").style.display=v==="col"?"":"none";
+  if(v==="search")renderSearchChrome();
+  if(v==="set"){$("#cx").value=S.cx||"";$("#mlk").value=S.mlKey||"";$("#fit").value=S.ui.fit;}
+  unlockScroll();window.scrollTo(0,top?0:(scr[v]||0));
+}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v);});
+
+// ---- コレクション操作
+$("#seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;C.mode=b.dataset.s;C.maker="";renderCol();});
+$("#cChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;C.type=b.dataset.t;renderCol();});
+$("#cMaker").addEventListener("change",e=>{C.maker=e.target.value;renderCol();});
+$("#cSort").addEventListener("change",e=>{C.sort=e.target.value;renderCol();});
+$("#cq").addEventListener("input",e=>{C.q=e.target.value;renderCol();});
+$("#gsz").addEventListener("click",()=>{S.ui.grid=({l:"m",m:"s",s:"l"})[S.ui.grid]||"m";save();renderCol();});
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".cc");if(!b)return;const x=S.items.find(i=>i.id===b.dataset.id);if(x)openEdit(x);});
+
+// ---- 編集ダイアログ
+let editing=null,editRate=0;
+$("#e_type").innerHTML=TYPES.map((t,i)=>`<option value="${i}">${t}</option>`).join("");
+$("#e_status").innerHTML=STATS.map((t,i)=>`<option value="${i}">${t}</option>`).join("");
+function drawRate(){$("#e_rate").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-v="${n}" class="${n<=editRate?"on":""}" aria-label="評価${n}">★</button>`).join("");}
+function drawCv(){
+  const t=$("#e_title").value||"（タイトル）",u=safeUrl($("#e_img").value.trim());
+  $("#e_cv").innerHTML=cover({title:t,img:u})+`<button type="button" id="e_pick">画像をさがす</button>`;
+  const o=$("#e_open"),pu=safeUrl($("#e_url").value.trim());o.style.display=pu?"":"none";if(pu)o.href=pu;
+}
+function openEdit(x,preset){
+  editing=x||null;
+  const v=x||norm(Object.assign({},preset||{}));
+  $("#e_title").value=v.title;$("#e_type").value=v.type;$("#e_status").value=v.status;
+  $("#e_done").checked=!!v.done;$("#e_fav").checked=!!v.fav;editRate=v.rate||0;drawRate();
+  $("#e_maker").value=v.maker||"";$("#e_period").value=v.period||"";$("#e_area").value=v.area||"";
+  $("#e_price").value=v.price===null||v.price===undefined?"":v.price;$("#e_date").value=v.date||"";
+  $("#e_url").value=v.url||"";$("#e_img").value=v.img||"";$("#e_memo").value=v.memo||"";
+  $("#mkList").innerHTML=makerOpts(S.items,1).map(([t])=>`<option value="${esc(t)}">`).join("");
+  $("#e_del").style.display=x?"":"none";
+  drawCv();
+  $("#dlg").showModal();
+}
+function formSave(){
+  const p=$("#e_price").value;
+  const d={title:$("#e_title").value.trim(),type:Number($("#e_type").value),status:Number($("#e_status").value),
+    done:$("#e_done").checked,fav:$("#e_fav").checked,rate:editRate,
+    maker:$("#e_maker").value.trim(),period:$("#e_period").value.trim(),area:$("#e_area").value.trim(),
+    price:p===""?null:Number(p),date:$("#e_date").value,url:$("#e_url").value.trim(),img:$("#e_img").value.trim(),memo:$("#e_memo").value.trim()};
+  if(!d.title)return null;
+  if(d.done&&!d.date)d.date=today();
+  if(!d.done&&!d.fav)d.fav=true;   // どちらでもないと置き場がなくなるので「気になる」に入れる
+  let x=editing;
+  if(x)Object.assign(x,d);else{x=norm(Object.assign({id:"u"+Date.now()},d));S.items.unshift(x);}
+  save();render();return x;
+}
+$("#add").addEventListener("click",()=>openEdit(null,{done:C.mode==="done",fav:C.mode==="fav"}));
+$("#e_cancel").addEventListener("click",()=>$("#dlg").close());
+$("#e_rate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=Number(b.dataset.v);editRate=editRate===n?0:n;drawRate();});
+$("#e_img").addEventListener("change",drawCv);$("#e_url").addEventListener("change",drawCv);$("#e_title").addEventListener("change",drawCv);
+$("#ef").addEventListener("submit",()=>{const was=editing;if(formSave())toast(was?"保存したよ":"追加したよ");});
+$("#e_del").addEventListener("click",()=>{
+  if(!editing||!confirm("「"+editing.title+"」を消す？"))return;
+  S.items=S.items.filter(i=>i!==editing);save();render();$("#dlg").close();toast("消したよ");
+});
+$("#e_cv").addEventListener("click",e=>{
+  if(e.target.id!=="e_pick")return;
+  const x=formSave();if(!x){toast("先にタイトルを入れてね");return;}
+  $("#dlg").close();pickFor=x.id;goSearch(x.title);
+});
+
+// ---- さがす
+let scope="nh",pickFor=null;
+// 同じ作品かの判定：URL一致、またはタイトルを区切りで分けた語の集まりが一致（片方がもう片方を含む場合も）
+function tparts(s){return String(s).toLowerCase().split(/[（）()「」『』【】：:｜|・〜～\s　\-]+/).filter(p=>p.length>=2);}
+function sameTitle(a,b){const A=tparts(a),B=tparts(b);if(!A.length||!B.length)return false;
+  const [s,l]=A.length<=B.length?[A,B]:[B,A];return s.join("").length>=4&&s.every(p=>l.includes(p));}
+function findItem(r){const u=(r.url||"").replace(/[?#].*$/,"");
+  return S.items.find(x=>(u&&x.url&&x.url.replace(/[?#].*$/,"")===u))||S.items.find(x=>sameTitle(x.title,r.title));}
+const typeOf=w=>/持ち帰り|おうち|^本$|書籍|キット/.test(w)?1:/オンライン|LINE/.test(w)?2:/街歩き|周遊/.test(w)?0:/公演|ルーム|ホール|脱出|カフェ|体験/.test(w)?3:null;
+function cleanTitle(s){
+  let type=null;s=String(s||"").replace(/<[^>]+>/g,"").replace(/\s*[|｜]\s*(口コミ|by\s|なぞひろば|ナゾヒロバ|謎解きイベント).*$/,"").replace(/\s+-\s+(なぞひろば|ナゾヒロバ).*$/,"").trim().replace(/\s*(\.\.\.|…)$/,"");
+  const m=s.match(/^【([^】]+)】\s*/);
+  if(m){type=typeOf(m[1]);if(type!==null)s=s.slice(m[0].length);}
+  return {t:s.replace(/　/g," ").trim(),type};
+}
+const first=v=>Array.isArray(v)?v[0]:v;
+// Googleの検索結果のリンクは中継URLになっているので、本来のURLを取り出す
+const realUrl=u=>{try{const x=new URL(u);return /(^|\.)google\.[a-z.]+$/.test(x.hostname)&&x.pathname==="/url"?(x.searchParams.get("q")||u):u;}catch(e){return u||"";}};
+// 検索結果1件を「作品」にそろえる。なぞひろばの感想ページは、その作品に読み替える。作品でないページは null
+function normRes(r){
+  const url=realUrl(r.url||""),s=r.richSnippet||{},m=first(s.metatags)||{},ev=first(s.event)||{},c=first(s.cseImage)||{};
+  const th=(r.thumbnailImage&&r.thumbnailImage.url)||"";
+  const og=m.ogImage||m.twitterImage||ev.image||c.src||"";
+  const rawT=String(r.titleNoFormatting||r.title||"").replace(/<[^>]+>/g,"");
+  if(!/^https?:\/\/(www\.)?nazohiroba\.com\//.test(url)){
+    const ct=cleanTitle(String(m.ogTitle||rawT).replace(/\s+[|｜]\s+[^|｜]{1,30}$/,""));let site=r.visibleUrl||"";try{if(!site)site=new URL(url).hostname;}catch(e){}
+    return {key:url.replace(/[?#].*$/,""),title:ct.t,type:ct.type,url,img:safeUrl(og)||th,fbs:[th],site,info:{},full:true};
+  }
+  let orig="";const sm=/[?&]src=([^&]+)/.exec(og);if(sm){try{orig=decodeURIComponent(sm[1]);}catch(e){}}
+  const isRev=/\/mysteries\/reviews\//.test(url);
+  const idm=isRev?/\/mysteries\/([A-Za-z0-9]{16,})\/image/.exec(orig):/nazohiroba\.com\/mysteries\/([A-Za-z0-9]{16,})(?:[/?#]|$)/.exec(url);
+  if(!idm)return null;
+  const info={};let title="",full=false;
+  if(isRev){const t=/^「(.+)」体験レビュー/.exec(m.ogTitle||"")||/さんの「(.+?)(?:」|\s*(?:\.\.\.|…))/.exec(rawT);if(!t)return null;title=t[1].replace(/　/g," ").trim();}
+  else{
+    full=true;const ct=cleanTitle(m.ogTitle||rawT);title=ct.t;
+    const d=String(m.ogDescription||"");
+    const a=/^【([^】]+)】(?:([^『]*?)の)?([^『の]+)『/.exec(d);
+    if(a){info.stw=a[1];info.tw=a[3];info.area=a[2]||"";info.type=typeOf(a[3]);if(info.type===null)info.type=3;
+      info.status=/終了/.test(a[1])?3:/開催中|販売中|発売中/.test(a[1])?(info.type===1||info.type===2?1:0):2;}
+    else if(ct.type!==null)info.type=ct.type;
+    const mk=/』\((.+?)制作\)/.exec(d)||/[|｜]\s*by\s+(.+?)\s*[|｜]/.exec(m.ogTitle||"");
+    if(mk)info.maker=mk[1].replace(/（[^）]*）$/,"").trim();
+    const fd=v=>{const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return x?`${x[1]}/${+x[2]}/${+x[3]}`:"";};
+    const sd=fd(ev.startdate),ed=fd(ev.enddate);if(sd||ed)info.period=sd+"〜"+ed;
+  }
+  if(!title)return null;
+  return {key:"nh:"+idm[1],title,type:info.type===undefined?null:info.type,url:"https://nazohiroba.com/mysteries/"+idm[1],
+    img:orig,fbs:[og,th],site:"ナゾヒロバ",info,full};
+}
+// 検索結果は「もっと見る」で次のページを足していく
+const acc={q:"",order:[],map:new Map(),added:0,more:false,chain:0,y:0,pending:false};
+function resCard(r){
+  const x=findItem(r),u=safeUrl(r.url),i=r.info||{};
+  let btn;
+  if(pickFor)btn=r.img?`<button class="pri" data-r="use">この画像にする</button>`:"";
+  else if(x)btn=(x.done?"":`<button class="pri" data-r="done">やった！</button>`)+`<button data-r="see">${x.done?"コレクション済み":"気になる済み"}</button>`;
+  else btn=`<button class="pri" data-r="done">やった！</button><button data-r="want">気になる</button>`;
+  const meta=(i.stw?`<span class="bg s${i.status}">${esc(i.stw)}</span>`:"")+(i.tw?`<span class="bg t${i.type}">${esc(i.tw)}</span>`:"")+esc([i.area,i.maker].filter(Boolean).join("・")||(i.stw?"":r.site));
+  return `<div class="rc" data-k="${esc(r.key)}">${cover({title:r.title,img:r.img},r.fbs)}
+<div class="ct">${esc(r.title)}</div><div class="cm">${meta}</div>
+<div class="rbtn">${btn}${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener" aria-label="ページを開く">↗</a>`:""}</div></div>`;
+}
+function nextCursor(){const c=document.querySelector("#gcse .gsc-cursor-current-page"),n=c&&c.nextElementSibling;return n&&n.classList.contains("gsc-cursor-page")?n:null;}
+function drawRes(){
+  const w=document.querySelector("#gcse .resw");if(!w)return;
+  const rs=acc.order.map(k=>acc.map.get(k));
+  w.innerHTML=(rs.length?`<div class="res">${rs.map(resCard).join("")}</div>`:`<div class="empty">作品のページが見つからなかった。言葉を変えてみてね。</div>`)
+    +(nextCursor()?`<button type="button" class="morebtn" id="more">もっと見る</button>`:"");
+}
+function loadMore(chained){
+  const n=nextCursor();if(!n)return;
+  if(!chained){acc.chain=0;acc.y=window.scrollY;}
+  acc.more=true;const b=document.getElementById("more");if(b){b.disabled=true;b.textContent="読み込み中…";}
+  n.click();
+}
+function onReady(gname,query,promos,results,div){
+  try{
+    if(!div)return false;
+    if(query!==acc.q){acc.q=query;acc.order=[];acc.map=new Map();acc.more=false;acc.chain=0;}
+    acc.added=0;
+    (results||[]).forEach(raw=>{const r=normRes(raw);if(!r||!r.title)return;const o=acc.map.get(r.key);
+      if(!o){acc.map.set(r.key,r);acc.order.push(r.key);acc.added++;}else if(r.full&&!o.full)acc.map.set(r.key,r);});
+    if(!acc.order.length&&!(results&&results.length))return false;
+    const w=document.createElement("div");w.className="resw";div.appendChild(w);
+    acc.pending=true;setTimeout(onRendered,500);
+    return true;
+  }catch(err){return false;}
+}
+function onRendered(){
+  if(!acc.pending)return;acc.pending=false;
+  drawRes();
+  // そのページに新しい作品がなければ、次の1ページだけ自動で読む（連続で問い合わせすぎるとGoogleの確認画面が出る）
+  if(acc.added===0&&(acc.more||!acc.order.length)&&acc.chain<1&&nextCursor()){acc.chain++;loadMore(true);return;}
+  if(acc.more){acc.more=false;window.scrollTo(0,acc.y);if(acc.added===0)toast("新しい作品は見つからなかった");}
+}
+function applyRes(x,r){const i=r.info||{};
+  if(!x.img&&r.img)x.img=r.img;if(!x.url&&r.url)x.url=r.url;
+  if(!x.maker&&i.maker)x.maker=i.maker;if(!x.period&&i.period)x.period=i.period;if(!x.area&&i.area)x.area=i.area;}
+$("#gcse").addEventListener("click",e=>{
+  if(e.target.id==="more"){loadMore();return;}
+  const b=e.target.closest("[data-r]");if(!b)return;
+  const r=acc.map.get(b.closest(".rc").dataset.k);if(!r)return;
+  const a=b.dataset.r;
+  if(a==="use"){
+    const x=S.items.find(i=>i.id===pickFor);pickFor=null;drawRes();
+    if(x){x.img=r.img;if(!x.url&&r.url)x.url=r.url;save();render();C.mode=x.done?"done":"fav";renderCol();show("col");openEdit(x);toast("画像を設定したよ");}
+    return;
+  }
+  let x=findItem(r);
+  if(a==="see"){if(x)openEdit(x);return;}
+  if(!x){const i=r.info||{};x=norm({id:"u"+Date.now(),title:r.title,type:r.type===null?0:r.type,status:i.status===undefined?2:i.status});S.items.unshift(x);}
+  applyRes(x,r);
+  if(a==="done"){x.done=true;if(!x.date)x.date=today();}else x.fav=true;
+  save();render();toast(a==="done"?"コレクションに追加したよ":"「気になる」に入れたよ");
+  drawRes();
+});
+function renderSearchChrome(){
+  $("#scope").innerHTML=[["nh","なぞひろばから"],["all","登録サイトぜんぶから"]].map(([v,l])=>`<button class="chip${scope===v?" on":""}" data-s="${v}">${l}</button>`).join("");
+  const q=$("#sq").value.trim();
+  $("#mk").innerHTML=MAKERS.map(([l])=>`<button class="chip${q===l?" on":""}" data-m="${esc(l)}">${esc(l)}</button>`).join("");
+  const pk=S.items.find(i=>i.id===pickFor);
+  $("#pick").classList.toggle("on",!!pk);
+  if(pk)$("#pickT").textContent="「"+pk.title+"」のカバー画像を選んでね";
+  $("#cseHint").style.display=S.cx?"none":"";
+  if(!S.cx)$("#cseHint").innerHTML=`<p style="margin:0">ここに結果を画像つきで出して、そのまま追加できるようにするには、<a href="#" id="toSet">設定</a>で検索エンジンIDを入れてね（無料・1回だけ）。入れるまでは上のボタンでサイトを開いて、URLを下の「URLを貼って追加」に貼ればOK。</p>`;
+  const e=encodeURIComponent(q),mk=MAKERS.find(m=>m[0]===q);
+  const L=[];
+  if(mk)L.push(["なぞひろばの「"+mk[0]+"」一覧","https://nazohiroba.com/mysteries/makers/"+encodeURIComponent(mk[1])]);
+  if(q){L.push(["Googleで開く","https://www.google.com/search?q="+(scope==="nh"?"site%3Anazohiroba.com+":"")+e+(scope==="nh"?"":"+%E8%AC%8E%E8%A7%A3%E3%81%8D")]);
+    L.push(["Google画像","https://www.google.com/search?tbm=isch&q="+e+"+%E8%AC%8E%E8%A7%A3%E3%81%8D"]);
+    L.push(["プレスリリース","https://www.google.com/search?q=site%3Aprtimes.jp+"+e]);
+    L.push(["X","https://x.com/search?q="+e]);}
+  else{L.push(["なぞひろばを開く","https://nazohiroba.com/mysteries"]);L.push(["制作元の一覧","https://nazohiroba.com/mysteries/makers"]);L.push(["いま開催中","https://nazohiroba.com/mysteries/now"]);}
+  $("#slinks").innerHTML=L.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("");
+}
+function goSearch(q){show("search",true);$("#sq").value=q;doSearch();}
+function doSearch(){
+  renderSearchChrome();
+  const q=$("#sq").value.trim();if(!q||!S.cx)return;
+  acc.q="";runCse(q+(scope==="nh"?" site:nazohiroba.com/mysteries":""));
+}
+$("#sform").addEventListener("submit",e=>{e.preventDefault();$("#sq").blur();doSearch();});
+$("#scope").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;scope=b.dataset.s;doSearch();});
+$("#mk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#sq").value=b.dataset.m;doSearch();});
+$("#pickX").addEventListener("click",()=>{pickFor=null;renderSearchChrome();drawRes();});
+$("#cseHint").addEventListener("click",e=>{if(e.target.id==="toSet"){e.preventDefault();show("set");}});
+let cseLoading=false,cseReady=false,pendingQ="";
+function loadCse(){
+  if(cseLoading||!S.cx)return;cseLoading=true;
+  window.__gcse={parsetags:"explicit",
+    searchCallbacks:{web:{ready:onReady,rendered:onRendered}},
+    initializationCallback:function(){
+      try{
+        // webSearchResultSetSize で1ページ20件。resultSetSize だと逆に4件に減る（実機で確認）
+        google.search.cse.element.render({div:"gcse",tag:"searchresults-only",gname:"nz",
+          attributes:{linkTarget:"_blank",mobileLayout:"disabled",webSearchResultSetSize:20,enableImageSearch:false,enableOrderBy:false,autoSearchOnLoad:false}});
+        cseReady=true;if(pendingQ)runCse(pendingQ);
+      }catch(err){toast("検索の表示に失敗。IDを確認してね");}
+    }};
+  const s=document.createElement("script");s.async=true;s.src="https://cse.google.com/cse.js?cx="+encodeURIComponent(S.cx);
+  s.onerror=()=>{cseLoading=false;toast("検索を読み込めなかった（通信かIDを確認）");};
+  document.head.appendChild(s);
+}
+function runCse(q){
+  if(!cseReady){pendingQ=q;loadCse();return;}
+  const el=google.search.cse.element.getElement("nz");if(el)el.execute(q);
+}
+// URLを貼って追加（Microlinkでタイトルと画像を読む）
+$("#uform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const u=safeUrl($("#uq").value.trim());if(!u){toast("https:// から始まるURLを貼ってね");return;}
+  const ex=S.items.find(x=>x.url===u);if(ex){openEdit(ex);return;}
+  toast("読み込み中…");
+  let p={url:u,done:true};
+  try{
+    const r=await fetch((S.mlKey?"https://pro.microlink.io/":"https://api.microlink.io/")+"?url="+encodeURIComponent(u),S.mlKey?{headers:{"x-api-key":S.mlKey}}:undefined);
+    const j=await r.json();
+    if(j.status!=="success")throw new Error("ng");
+    const ct=cleanTitle(j.data.title||"");
+    p.title=ct.t;if(ct.type!==null)p.type=ct.type;
+    if(j.data.image&&safeUrl(j.data.image.url))p.img=j.data.image.url;
+  }catch(err){toast("自動で読めなかった（回数制限かも）。タイトルは手で入れてね");}
+  $("#uq").value="";openEdit(null,p);
+});
+
+// ---- 設定
+async function copy(text,ta){
+  try{await navigator.clipboard.writeText(text);toast("コピーしたよ");}
+  catch(e){const t=ta||$("#imp");if(!ta)t.value=text;t.focus();t.select();toast("自動コピーできなかった。選択された文字をコピーしてね");}
+}
+$("#fit").addEventListener("change",e=>{S.ui.fit=e.target.value;save();render();drawRes();toast("変えたよ");});
+$("#cpSites").addEventListener("click",()=>copy($("#sites").value,$("#sites")));
+$("#saveCx").addEventListener("click",()=>{
+  const before=S.cx;S.cx=$("#cx").value.trim();S.mlKey=$("#mlk").value.trim();save();
+  if(cseLoading&&before!==S.cx){toast("保存したよ。反映のため読み込み直すね");setTimeout(()=>location.reload(),900);}else toast("保存したよ");
+});
+$("#exp").addEventListener("click",()=>copy(JSON.stringify(S)));
+$("#csv").addEventListener("click",()=>{
+  const c=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=[["クリア","気になる","評価","タイトル","区分","状況","制作・主催","期間・発売","エリア・遊び方","価格","クリア日","URL","画像","メモ"]]
+   .concat(S.items.map(x=>[x.done?"済":"",x.fav?"♥":"",x.rate||"",x.title,TYPES[x.type],STATS[eff(x)],x.maker,x.period,x.area,x.price,x.date,x.url,x.img,x.memo]));
+  copy(rows.map(r=>r.map(c).join(",")).join("\n"));
+});
+function readImp(){
+  let o;try{o=JSON.parse($("#imp").value);}catch(e){toast("JSONとして読めなかった");return null;}
+  if(Array.isArray(o))o={items:o};
+  if(!valid(o)){toast("このアプリのデータじゃなさそう");return null;}
+  return o;
+}
+// 今のデータを残したまま足す。同じ作品（URLかタイトルが一致）には空いている項目だけ埋める
+function mergeItems(arr){
+  let add=0,upd=0;
+  arr.forEach(raw=>{
+    if(!raw.title.trim())return;
+    const n=norm(raw),u=(n.url||"").replace(/[?#].*$/,"");
+    const x=S.items.find(i=>u&&i.url&&i.url.replace(/[?#].*$/,"")===u)||S.items.find(i=>sameTitle(i.title,n.title));
+    if(x){["img","url","maker","period","area","memo","date"].forEach(k=>{if(!x[k]&&n[k])x[k]=n[k];});
+      if(x.price==null&&n.price!=null)x.price=n.price;if(!x.rate&&n.rate)x.rate=n.rate;if(n.done)x.done=true;if(n.fav)x.fav=true;upd++;}
+    else{n.id="u"+Date.now()+"_"+add;if(!n.done&&!n.fav)n.fav=true;S.items.push(n);add++;}
+  });
+  save();render();return [add,upd];
+}
+$("#impFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;$("#imp").value=await f.text();e.target.value="";toast("読み込んだよ。下のボタンで取り込んでね");});
+$("#mergeImp").addEventListener("click",()=>{
+  const o=readImp();if(!o)return;
+  const [a,u]=mergeItems(o.items);$("#imp").value="";toast(`${a}件を追加、${u}件を補完したよ`);
+});
+$("#doImp").addEventListener("click",()=>{
+  const o=readImp();if(!o)return;
+  if(!confirm("今のデータを捨てて、取り込む内容（"+o.items.length+"件）に置き換える？"))return;
+  o.items=o.items.map(norm);o.v=2;S=Object.assign({cx:S.cx,mlKey:S.mlKey,ui:S.ui},o);fixUi();save();render();$("#imp").value="";toast("置き換えたよ");
+});
+$("#reset").addEventListener("click",()=>{
+  if(!confirm("登録した謎解きを全部消す？（元に戻せないよ。先にバックアップをコピーしておくと安心）"))return;
+  const cx=S.cx,k=S.mlKey,ui=S.ui;S=emptyState();S.cx=cx;S.mlKey=k;S.ui=ui;save();render();toast("全部消したよ");
+});
+
+render();show("col");
+</script>
+</body>
+</html>
