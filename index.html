@@ -33,6 +33,8 @@ section{display:none}section.on{display:block}
 input,select,textarea,button{font:inherit;color:inherit}
 input[type=text],input[type=search],input[type=number],input[type=date],input[type=url],select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
 textarea{min-height:90px;resize:vertical}
+/* タイトルは長くても全文が見えるよう、折り返して行数ぶん伸びる入力欄にする */
+#e_title{min-height:42px;resize:none;overflow:hidden;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:40px}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 @media (prefers-color-scheme:dark){button.pri{color:#1a1210}}
@@ -266,7 +268,7 @@ prtimes.jp</textarea>
 <dialog id="dlg">
   <form id="ef" method="dialog">
     <div id="e_cv"></div>
-    <label for="e_title">タイトル</label><input type="text" id="e_title" required>
+    <label for="e_title">タイトル</label><textarea id="e_title" rows="1" required enterkeyhint="done"></textarea>
     <div class="btns" style="margin-top:10px">
       <label class="in"><input type="checkbox" id="e_done">クリアした</label>
       <label class="in"><input type="checkbox" id="e_fav">気になる</label>
@@ -300,7 +302,7 @@ prtimes.jp</textarea>
 <script>
 "use strict";
 const KEY="nazotoki-note-v1";
-const VER="2026-12-08-6";
+const VER="2026-12-09-1";
 const TYPES=["街歩き","持ち帰り","オンライン","公演","未設定"], STATS=["開催中","販売中","要確認","終了"];
 // なぞひろばの制作元ページ名（表示名, URL上の名前）
 const MAKERS=[["SCRAP","SCRAP"],["タカラッシュ","タカラッシュ"],["よだかのレコード","よだかのレコード"],["NAZO×NAZO劇団","NAZO×NAZO劇団"],
@@ -444,10 +446,17 @@ function openEdit(x,preset){
   $("#e_del").style.display=x?"":"none";
   drawCv();
   $("#dlg").showModal();
+  fitTitle();
 }
+// タイトル欄の高さを中身に合わせる（表示されてからでないと測れない）
+function fitTitle(){const t=$("#e_title");t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px";}
+$("#e_title").addEventListener("input",e=>{const t=e.target;if(!e.isComposing&&/[\r\n]/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/[\r\n]+/g," ");t.setSelectionRange(p,p);}fitTitle();});
+// 改行は入れない（日本語変換の確定のEnterはそのまま通す）
+$("#e_title").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();e.target.blur();}});
+window.addEventListener("resize",()=>{if($("#dlg").open)fitTitle();});
 function formSave(){
   const p=$("#e_price").value;
-  const d={title:$("#e_title").value.trim(),type:Number($("#e_type").value),status:Number($("#e_status").value),
+  const d={title:$("#e_title").value.replace(/\s*[\r\n]+\s*/g," ").trim(),type:Number($("#e_type").value),status:Number($("#e_status").value),
     done:$("#e_done").checked,fav:$("#e_fav").checked,rate:editRate,
     maker:$("#e_maker").value.trim(),period:$("#e_period").value.trim(),area:$("#e_area").value.trim(),
     price:p===""?null:Number(p),date:$("#e_date").value,url:$("#e_url").value.trim(),img:$("#e_img").value.trim(),memo:$("#e_memo").value.trim()};
