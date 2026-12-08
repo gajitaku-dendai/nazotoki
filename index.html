@@ -42,7 +42,7 @@ button.dan{color:var(--acc);border-color:var(--acc)}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .frow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.frow3 select,.frow select{font-size:13px;padding:8px 6px}
+.frow3 select,.frow select{padding:8px 6px}
 .cnt{font-size:12px;color:var(--sub);margin:10px 2px 6px}
 /* 集計 */
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -99,6 +99,8 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);colo
 dialog form{min-width:0;max-width:100%}
 .frow>*{min-width:0}
 input,select,textarea{max-width:100%;min-width:0}
+/* iPhoneは文字が16px未満の入力欄をタップすると画面を勝手に拡大し、閉じても戻らない（下のタブまでずれる）。16pxにして拡大させない */
+input,select,textarea{font-size:16px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block}
 /* やった／気になる の切り替え */
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
@@ -209,7 +211,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:4px;paddi
     <li>「デザイン」のレイアウトを「結果のみ」にする</li>
     <li>「検索エンジンID」をコピーして下に貼って保存</li>
   </ol>
-  <textarea id="sites" readonly style="min-height:120px;font-size:12px">nazohiroba.com
+  <textarea id="sites" readonly style="min-height:120px">nazohiroba.com
 realdgame.jp
 mysterycircus.jp
 machihack.com
