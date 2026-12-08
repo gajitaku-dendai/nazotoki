@@ -18,7 +18,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#191816;--card:#232220;--ink:#ece7dc;--sub:#a59e90;--line:#3a3833;--acc:#e06a5b;--acc2:#f08a7c;
 --g:#6cc097;--t:#5fc0cc;--y:#d9b24a;--gy:#a59e90;--o:#e39a55;--b:#7fb0ee;--p:#b994e0}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .min{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
@@ -58,7 +58,7 @@ button.dan{color:var(--acc);border-color:var(--acc)}
 .grid.gm .ph span{font-size:11px}.grid.gs .ph span{font-size:9px}.grid.gm .ph,.grid.gs .ph{padding:5px}
 .grid.gm .ph::after,.grid.gs .ph::after{font-size:56px;bottom:-16px}
 .cc{display:block;align-self:start;text-align:left;padding:0;border:0;background:transparent;min-height:0;border-radius:10px}
-.cv{display:block;width:100%;aspect-ratio:4/3;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.cv{display:block;width:100%;aspect-ratio:var(--ar,5/7);border-radius:10px;border:1px solid var(--line);background:var(--card)}
 /* 画像は切り抜かずに全体を見せて、余白は同じ画像のぼかしで埋める */
 .cvw{position:relative;overflow:hidden;background:#1c1b19}
 .cvw::before{content:"";position:absolute;inset:-14px;background:var(--bgi) center/cover no-repeat;filter:blur(12px) brightness(.72) saturate(1.1)}
@@ -109,7 +109,13 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block}
 /* カバー右上の区分マーク */
 .cc{position:relative}
 .tb{position:absolute;top:5px;right:5px;z-index:2;font-size:10px;line-height:1.5;font-weight:700;padding:0 6px;border-radius:999px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.tb.t0{background:#2f7d55}.tb.t1{background:#b3621b}.tb.t2{background:#2c62a8}.tb.t3{background:#7a4aa8}
+.tb.t0{background:#2f7d55}.tb.t1{background:#b3621b}.tb.t2{background:#2c62a8}.tb.t3{background:#7a4aa8}.tb.t4{background:#77736b}
+.t4{color:var(--gy)}
+.stt i{display:block;font-style:normal;font-size:10px;color:var(--sub);line-height:1.3}
+/* iPhoneの検索欄だけ見た目が変わるのをそろえる */
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
+#ver{margin-top:22px;font-size:11px;text-align:right}
 .grid.gs .tb{font-size:8px;padding:0 4px;top:3px;right:3px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 label{display:block;font-size:12px;color:var(--sub);margin:10px 0 3px}
@@ -231,6 +237,8 @@ prtimes.jp</textarea>
   <h2>表示</h2>
   <label for="fit">カバー画像の見せ方</label>
   <select id="fit"><option value="contain">全体を見せる（切り抜かない）</option><option value="cover">枠いっぱいに広げる（はみ出た分は切れる）</option></select>
+  <label for="shape">カバーの形</label>
+  <select id="shape"><option value="p">縦長（ポスター向き）</option><option value="s">正方形</option><option value="l">横長</option></select>
 
   <h2>バックアップ</h2>
   <p>データはこのブラウザの中だけに保存される。機種変更やSafariのデータ削除で消えるから、ときどきファイルに保存するか、コピーしてメモなどに貼っておいてね。</p>
@@ -244,6 +252,7 @@ prtimes.jp</textarea>
   <input type="file" id="impFile" accept=".json,application/json,text/plain" style="margin-top:8px;font-size:13px">
   <div class="btns"><button class="pri" id="mergeImp">追加・補完する</button><button id="doImp">丸ごと置き換える</button><span class="sp"></span><button class="dan" id="reset">全部消す</button></div>
   <p>「追加・補完する」は今のデータを残したまま、新しい作品を足して、同じ作品には画像やURLなど空いている項目だけを埋める。</p>
+  <p id="ver"></p>
 </section>
 </main>
 <button class="pri fab" id="add" aria-label="追加">＋</button>
@@ -291,7 +300,8 @@ prtimes.jp</textarea>
 <script>
 "use strict";
 const KEY="nazotoki-note-v1";
-const TYPES=["街歩き","持ち帰り","オンライン","公演"], STATS=["開催中","販売中","要確認","終了"];
+const VER="2026-12-08-6";
+const TYPES=["街歩き","持ち帰り","オンライン","公演","未設定"], STATS=["開催中","販売中","要確認","終了"];
 // なぞひろばの制作元ページ名（表示名, URL上の名前）
 const MAKERS=[["SCRAP","SCRAP"],["タカラッシュ","タカラッシュ"],["よだかのレコード","よだかのレコード"],["NAZO×NAZO劇団","NAZO×NAZO劇団"],
 ["タンブルウィード","Tumbleweed"],["街ハック","Machihack!"],["ヰ空間","ヰ空間"],["RIDDLER","RIDDLER"],["QuizKnock","QuizKnock"],
@@ -319,7 +329,10 @@ function fixIds(items){const seen=new Set();let n=0;
     x.id=id;seen.add(id);});return items;}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(valid(o)){o.items=fixIds(o.items.map(norm));return migrate(Object.assign({cx:"",mlKey:""},o));}}}catch(e){}return emptyState();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("保存できなかった（ブラウザの保存領域を確認してね）");}}
-const fixUi=()=>{S.ui=Object.assign({grid:"m",fit:"contain"},S.ui||{});};
+const SHAPES={p:"5/7",s:"1/1",l:"4/3"};
+const fixUi=()=>{S.ui=Object.assign({grid:"m",fit:"contain",shape:"p"},S.ui||{});if(!SHAPES[S.ui.shape])S.ui.shape="p";
+  document.documentElement.style.setProperty("--ar",SHAPES[S.ui.shape]);};
+const newId=()=>"u"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);
 let S=load();fixUi();save();
 const C={mode:"done",type:"",maker:"",sort:"date",q:""};
 let toastT;
@@ -349,20 +362,20 @@ function unlockScroll(){[document.body,document.documentElement].forEach(el=>{
   if(el.style.overflow)el.style.overflow="";if(el.style.position==="fixed")el.style.position="";});}
 new MutationObserver(unlockScroll).observe(document.body,{attributes:true,attributeFilter:["class","style"]});
 const stars=n=>n?"★".repeat(n)+"☆".repeat(5-n):"";
-function chipsHtml(cur){return [["","すべて"]].concat(TYPES.map((t,i)=>[String(i),t])).map(([v,l])=>`<button class="chip${cur===v?" on":""}" data-t="${v}">${l}</button>`).join("");}
+function chipsHtml(cur,unset){return [["","すべて"]].concat(TYPES.map((t,i)=>[String(i),t]).filter(([v])=>v!=="4"||unset||cur==="4")).map(([v,l])=>`<button class="chip${cur===v?" on":""}" data-t="${v}">${l}</button>`).join("");}
 
 function renderCol(){
   const done=S.items.filter(x=>x.done),favs=S.items.filter(x=>x.fav&&!x.done);
   const isDone=C.mode==="done",base=isDone?done:favs;
   $("#seg").innerHTML=[["done","やった",done.length],["fav","気になる",favs.length]].map(([v,l,n])=>`<button class="${C.mode===v?"on":""}" data-s="${v}">${l} ${n}</button>`).join("");
   const yr=String(new Date().getFullYear());
-  const sum=done.reduce((a,x)=>a+(Number(x.price)||0),0);
+  const sum=done.reduce((a,x)=>a+(Number(x.price)||0),0),noPrice=done.filter(x=>x.price===null||x.price===undefined||x.price==="").length;
   const rated=done.filter(x=>x.rate);
   $("#stats").style.display=isDone&&done.length?"":"none";
   $("#stats").innerHTML=[[done.length,"クリア"],[done.filter(x=>(x.date||"").startsWith(yr)).length,yr+"年"],
-    [rated.length?(rated.reduce((a,x)=>a+x.rate,0)/rated.length).toFixed(1):"–","平均評価"],["¥"+sum.toLocaleString("ja-JP"),"つかった額"]]
-    .map(([b,s])=>`<div class="stt"><b>${b}</b><span>${s}</span></div>`).join("");
-  $("#cChips").innerHTML=chipsHtml(C.type);
+    [rated.length?(rated.reduce((a,x)=>a+x.rate,0)/rated.length).toFixed(1):"–","平均評価"],["¥"+sum.toLocaleString("ja-JP"),"つかった額",noPrice?`価格なし${noPrice}件`:""]]
+    .map(([b,s,n])=>`<div class="stt"><b>${b}</b><span>${s}</span>${n?`<i>${n}</i>`:""}</div>`).join("");
+  $("#cChips").innerHTML=chipsHtml(C.type,base.some(x=>x.type===4));
   fillMaker($("#cMaker"),base,C.maker,1);
   $("#cSort").options[0].textContent=isDone?"クリア日が新しい順":"終了が近い順";$("#cSort").options[1].hidden=!isDone;
   const cq=C.q.trim().toLowerCase();
@@ -395,7 +408,7 @@ function show(v,top){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $("#add").style.display=v==="col"?"":"none";
   if(v==="search")renderSearchChrome();
-  if(v==="set"){$("#cx").value=S.cx||"";$("#mlk").value=S.mlKey||"";$("#fit").value=S.ui.fit;}
+  if(v==="set"){$("#cx").value=S.cx||"";$("#mlk").value=S.mlKey||"";$("#fit").value=S.ui.fit;$("#shape").value=S.ui.shape;$("#ver").textContent="版 "+VER;}
   unlockScroll();window.scrollTo(0,top?0:(scr[v]||0));
 }
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v);});
@@ -439,10 +452,9 @@ function formSave(){
     maker:$("#e_maker").value.trim(),period:$("#e_period").value.trim(),area:$("#e_area").value.trim(),
     price:p===""?null:Number(p),date:$("#e_date").value,url:$("#e_url").value.trim(),img:$("#e_img").value.trim(),memo:$("#e_memo").value.trim()};
   if(!d.title)return null;
-  if(d.done&&!d.date)d.date=today();
   if(!d.done&&!d.fav)d.fav=true;   // どちらでもないと置き場がなくなるので「気になる」に入れる
   let x=editing;
-  if(x)Object.assign(x,d);else{x=norm(Object.assign({id:"u"+Date.now()},d));S.items.unshift(x);}
+  if(x)Object.assign(x,d);else{x=norm(Object.assign({id:newId()},d));S.items.unshift(x);}
   save();render();return x;
 }
 $("#add").addEventListener("click",()=>openEdit(null,{done:C.mode==="done",fav:C.mode==="fav"}));
@@ -465,10 +477,14 @@ let scope="nh",pickFor=null;
 // 同じ作品かの判定：URL一致、またはタイトルを区切りで分けた語の集まりが一致（片方がもう片方を含む場合も）
 function tparts(s){return String(s).toLowerCase().split(/[（）()「」『』【】：:｜|・〜～\s　\-]+/).filter(p=>p.length>=2);}
 function sameTitle(a,b){const A=tparts(a),B=tparts(b);if(!A.length||!B.length)return false;
-  const [s,l]=A.length<=B.length?[A,B]:[B,A];return s.join("").length>=4&&s.every(p=>l.includes(p));}
-function findItem(r){const u=(r.url||"").replace(/[?#].*$/,"");
-  return S.items.find(x=>(u&&x.url&&x.url.replace(/[?#].*$/,"")===u))||S.items.find(x=>sameTitle(x.title,r.title));}
-const typeOf=w=>/持ち帰り|おうち|^本$|書籍|キット/.test(w)?1:/オンライン|LINE/.test(w)?2:/街歩き|周遊/.test(w)?0:/公演|ルーム|ホール|脱出|カフェ|体験/.test(w)?3:null;
+  // 短いほうが長いほうの半分に満たないときは別作品とみなす（「Mystery for You」と各号、など）
+  const [s,l]=A.length<=B.length?[A,B]:[B,A],sj=s.join("").length;return sj>=4&&sj*2>=l.join("").length&&s.every(p=>l.includes(p));}
+const cutU=u=>(u||"").replace(/[?#].*$/,"").replace(/\/$/,"");
+const hostOf=u=>{try{return new URL(u).hostname;}catch(e){return "";}};
+// 同じサイトの別ページを指しているなら、タイトルが似ていても別作品
+function findItem(r){const u=cutU(r.url);
+  return S.items.find(x=>u&&x.url&&cutU(x.url)===u)||S.items.find(x=>sameTitle(x.title,r.title)&&!(u&&x.url&&hostOf(x.url)===hostOf(u)));}
+const typeOf=w=>/持ち帰り|おうち|^本$|書籍|キット/.test(w)?1:/オンライン|LINE|アプリ/.test(w)?2:/街歩き|周遊|宝探し/.test(w)?0:/公演|ルーム|ホール|脱出|カフェ|体験|イベント|スタジアム|潜入|マダミス/.test(w)?3:null;
 function cleanTitle(s){
   let type=null;s=String(s||"").replace(/<[^>]+>/g,"").replace(/\s*[|｜]\s*(口コミ|by\s|なぞひろば|ナゾヒロバ|謎解きイベント).*$/,"").replace(/\s+-\s+(なぞひろば|ナゾヒロバ).*$/,"").trim().replace(/\s*(\.\.\.|…)$/,"");
   const m=s.match(/^【([^】]+)】\s*/);
@@ -498,7 +514,7 @@ function normRes(r){
     full=true;const ct=cleanTitle(m.ogTitle||rawT);title=ct.t;
     const d=String(m.ogDescription||"");
     const a=/^【([^】]+)】(?:([^『]*?)の)?([^『の]+)『/.exec(d);
-    if(a){info.stw=a[1];info.tw=a[3];info.area=a[2]||"";info.type=typeOf(a[3]);if(info.type===null)info.type=3;
+    if(a){info.stw=a[1];info.tw=a[3];info.area=a[2]||"";info.type=typeOf(a[3]);if(info.type===null)info.type=4;
       info.status=/終了/.test(a[1])?3:/開催中|販売中|発売中/.test(a[1])?(info.type===1||info.type===2?1:0):2;}
     else if(ct.type!==null)info.type=ct.type;
     const mk=/』\((.+?)制作\)/.exec(d)||/[|｜]\s*by\s+(.+?)\s*[|｜]/.exec(m.ogTitle||"");
@@ -571,9 +587,9 @@ $("#gcse").addEventListener("click",e=>{
   }
   let x=findItem(r);
   if(a==="see"){if(x)openEdit(x);return;}
-  if(!x){const i=r.info||{};x=norm({id:"u"+Date.now(),title:r.title,type:r.type===null?0:r.type,status:i.status===undefined?2:i.status});S.items.unshift(x);}
+  if(!x){const i=r.info||{};x=norm({id:newId(),title:r.title,type:r.type===null?4:r.type,status:i.status===undefined?2:i.status});S.items.unshift(x);}
   applyRes(x,r);
-  if(a==="done"){x.done=true;if(!x.date)x.date=today();}else x.fav=true;
+  if(a==="done")x.done=true;else x.fav=true;
   save();render();toast(a==="done"?"コレクションに追加したよ":"「気になる」に入れたよ");
   drawRes();
 });
@@ -640,7 +656,7 @@ $("#uform").addEventListener("submit",async e=>{
     const j=await r.json();
     if(j.status!=="success")throw new Error("ng");
     const ct=cleanTitle(j.data.title||"");
-    p.title=ct.t;if(ct.type!==null)p.type=ct.type;
+    p.title=ct.t;p.type=ct.type===null?4:ct.type;
     if(j.data.image&&safeUrl(j.data.image.url))p.img=j.data.image.url;
   }catch(err){toast("自動で読めなかった（回数制限かも）。タイトルは手で入れてね");}
   $("#uq").value="";openEdit(null,p);
@@ -652,6 +668,7 @@ async function copy(text,ta){
   catch(e){const t=ta||$("#imp");if(!ta)t.value=text;t.focus();t.select();toast("自動コピーできなかった。選択された文字をコピーしてね");}
 }
 $("#fit").addEventListener("change",e=>{S.ui.fit=e.target.value;save();render();drawRes();toast("変えたよ");});
+$("#shape").addEventListener("change",e=>{S.ui.shape=e.target.value;fixUi();save();toast("変えたよ");});
 $("#cpSites").addEventListener("click",()=>copy($("#sites").value,$("#sites")));
 $("#saveCx").addEventListener("click",()=>{
   const before=S.cx;S.cx=$("#cx").value.trim();S.mlKey=$("#mlk").value.trim();save();
